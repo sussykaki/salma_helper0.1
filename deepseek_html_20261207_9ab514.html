@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-motion="full" data-contrast="normal" data-size="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EF" id="themeColorMeta">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A calm, step-by-step companion for moments of panic, flashbacks and dissociation.">
+<title>Stillpoint — a calm companion for Salma</title>
+<style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg:#F6F4EF;
+  --surface:#FFFDF9;
+  --surface-2:#EFEBE3;
+  --surface-3:#E7E2D8;
+  --text:#26251F;
+  --muted:#6E6C63;
+  --faint:#9A978D;
+  --line:rgba(38,37,31,.10);
+  --line-strong:rgba(38,37,31,.18);
+  --sage:#7E9276;
+  --sage-deep:#5F7358;
+  --sage-soft:#E6ECE1;
+  --blue:#7B93A6;
+  --blue-soft:#E4EBF0;
+  --danger:#A65A4E;
+  --danger-soft:#F2E3E0;
+  --warn:#B4783F;
+  --warn-soft:#F5E9DC;
+  --shadow:0 10px 30px rgba(38,37,31,.07);
+  --shadow-lg:0 20px 50px rgba(38,37,31,.10);
+  --radius:22px;
+  --radius-sm:14px;
+  --dur:.5s;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --max:680px;
+}
+html[data-theme="dark"]{
+  --bg:#14161A;
+  --surface:#1B1E23;
+  --surface-2:#23272D;
+  --surface-3:#2C3138;
+  --text:#E3E3DD;
+  --muted:#9AA0A6;
+  --faint:#767C83;
+  --line:rgba(227,227,221,.10);
+  --line-strong:rgba(227,227,221,.20);
+  --sage:#8FA98A;
+  --sage-deep:#A9C0A3;
+  --sage-soft:#242E28;
+  --blue:#8FA8BC;
+  --blue-soft:#1F262C;
+  --danger:#C97C6E;
+  --danger-soft:#2E2220;
+  --warn:#C79462;
+  --warn-soft:#2A231A;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.45);
+}
+html[data-contrast="high"]{
+  --line:rgba(38,37,31,.30);
+  --line-strong:rgba(38,37,31,.55);
+  --muted:#4A483F;
+  --faint:#605D53;
+}
+html[data-theme="dark"][data-contrast="high"]{
+  --line:rgba(255,255,255,.30);
+  --line-strong:rgba(255,255,255,.55);
+  --muted:#C6CBD1;
+  --faint:#AEB4BA;
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html[data-size="large"]{font-size:20px}
+html[data-motion="reduced"]{scroll-behavior:auto}
+body{
+  margin:0;min-height:100dvh;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  transition:background-color .6s ease,color .6s ease;
+}
+body::before{
+  content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(42% 38% at 18% 12%, rgba(126,146,118,.18), transparent 70%),
+    radial-gradient(46% 42% at 88% 82%, rgba(123,147,166,.14), transparent 70%);
+  animation:drift 46s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] body::before{
+  background:
+    radial-gradient(42% 38% at 18% 12%, rgba(143,169,138,.10), transparent 70%),
+    radial-gradient(46% 42% at 88% 82%, rgba(143,168,188,.09), transparent 70%);
+}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.09)}}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after{
+  animation-duration:.001ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.001ms !important;
+}
+@media (prefers-reduced-motion: reduce){
+  body::before{animation:none}
+}
+
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--sage);outline-offset:3px;border-radius:8px}
+
+/* Android / touch optimisations */
+button,.option,.check,.card,.chip,.statement,.seg-btn,.opt-row button,.g543-dot,.icon-btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+}
+input,textarea{
+  touch-action:manipulation;
+  -webkit-user-select:text;
+  user-select:text;
+  font-size:1rem;
+}
+
+/* ============================================================
+   3. LAYOUT
+   ============================================================ */
+.app{max-width:var(--max);margin:0 auto;padding:0 20px 130px;position:relative}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 2px 6px;gap:12px;
+}
+.brand{
+  font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;
+}
+.icon-btn{
+  width:44px;height:44px;min-width:44px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);
+  cursor:pointer;transition:transform .25s var(--ease),background .3s,border-color .3s;
+}
+.icon-btn:hover{transform:translateY(-1px);background:var(--surface-2)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.icon-btn svg{width:20px;height:20px}
+
+.screen{display:none}
+.screen.active{display:block;animation:screenIn var(--dur) var(--ease)}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   4. TYPOGRAPHY
+   ============================================================ */
+.display{
+  font-size:clamp(1.75rem,7vw,2.5rem);
+  line-height:1.18;font-weight:500;letter-spacing:-.022em;
+  margin-bottom:.6em;
+}
+.stage-title{
+  font-size:clamp(1.35rem,5.2vw,1.75rem);
+  line-height:1.25;font-weight:500;letter-spacing:-.015em;
+  margin-bottom:.55em;
+}
+.sub{color:var(--muted);font-size:1.02rem;max-width:34em}
+.lead{color:var(--muted);font-size:.98rem;margin-bottom:1.4em;max-width:36em}
+.eyebrow{
+  font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--sage);font-weight:700;margin-bottom:1.1em;
+}
+.hint{font-size:.86rem;color:var(--faint);line-height:1.5}
+.fineprint{font-size:.78rem;color:var(--faint);line-height:1.55;margin-top:2em}
+.sub-heading{
+  font-size:1.02rem;font-weight:600;letter-spacing:-.01em;
+  margin:1.8em 0 .5em;
+}
+
+/* ============================================================
+   5. BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-size:.98rem;font-weight:500;line-height:1.2;
+  padding:15px 24px;border-radius:999px;min-height:52px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);
+  cursor:pointer;text-decoration:none;text-align:center;
+  transition:transform .25s var(--ease),box-shadow .3s var(--ease),
+             background .3s,border-color .3s,opacity .3s,color .3s;
+}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.08)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary{background:var(--sage);color:#fff;border-color:transparent}
+html[data-theme="dark"] .btn-primary{color:#101410}
+.btn-ghost{background:transparent}
+.btn-danger{background:var(--danger);color:#fff;border-color:transparent}
+.btn-block{width:100%}
+.link-btn{
+  background:none;border:none;padding:8px 2px;font-size:.88rem;color:var(--muted);
+  cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+  transition:color .3s;
+}
+.link-btn:hover{color:var(--text)}
+
+/* ============================================================
+   6. HOME
+   ============================================================ */
+.home-wrap{padding-top:clamp(18px,5vh,54px)}
+.options{display:flex;flex-direction:column;gap:14px;margin-top:2.2em}
+.option{
+  display:flex;gap:16px;align-items:flex-start;text-align:left;width:100%;
+  padding:20px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow);cursor:pointer;color:var(--text);
+  transition:transform .32s var(--ease),box-shadow .32s var(--ease),
+             border-color .32s,background .32s;
+}
+.option:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--line-strong)}
+.option:active{transform:scale(.992)}
+.option-icon{
+  width:46px;height:46px;min-width:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--sage-soft);color:var(--sage-deep);
+  transition:background .3s;
+}
+.option-icon svg{width:22px;height:22px}
+.option-body{flex:1;min-width:0}
+.option-title{
+  font-size:1.02rem;font-weight:600;letter-spacing:-.01em;margin-bottom:.2em;
+  display:block;
+}
+.option-desc{font-size:.88rem;color:var(--muted);line-height:1.5;display:block}
+.option-emergency{border-color:rgba(166,90,78,.35);background:var(--danger-soft)}
+.option-emergency .option-icon{background:rgba(166,90,78,.14);color:var(--danger)}
+.option-emergency .option-title{color:var(--danger);letter-spacing:.04em;font-size:.95rem}
+html[data-theme="dark"] .option-emergency{background:var(--danger-soft)}
+.home-foot{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:2.4em;flex-wrap:wrap;
+}
+.dot-sep{color:var(--faint);font-size:.8rem}
+
+/* ============================================================
+   7. CARDS / PANELS
+   ============================================================ */
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.panel-warn{background:var(--warn-soft);border-color:rgba(180,120,63,.35)}
+.panel-danger{background:var(--danger-soft);border-color:rgba(166,90,78,.35)}
+.panel-title{font-size:.95rem;font-weight:600;margin-bottom:.5em}
+.panel p{font-size:.9rem;color:var(--muted);line-height:1.6}
+.panel p + p{margin-top:.7em}
+
+/* ============================================================
+   8. CHECKLIST
+   ============================================================ */
+.checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.check{
+  display:flex;align-items:flex-start;gap:13px;
+  padding:14px 15px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--line);
+  cursor:pointer;font-size:.93rem;line-height:1.5;
+  transition:background .3s,border-color .3s,transform .2s var(--ease);
+  position:relative;
+}
+.check:hover{border-color:var(--line-strong)}
+.check:active{transform:scale(.995)}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.check .box{
+  width:22px;height:22px;min-width:22px;border-radius:7px;
+  border:1.6px solid var(--line-strong);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .25s,border-color .25s,transform .25s var(--ease);
+  margin-top:1px;
+}
+.check .box::after{
+  content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;
+  transform:rotate(-45deg) scale(0);transition:transform .25s var(--ease);
+  margin-top:-2px;
+}
+.check input:checked + .box{background:var(--sage);border-color:var(--sage)}
+.check input:checked + .box::after{transform:rotate(-45deg) scale(1)}
+.check input:checked ~ .txt{color:var(--muted)}
+.check:has(input:checked){background:var(--sage-soft);border-color:transparent}
+.check input:focus-visible + .box{outline:2.5px solid var(--sage);outline-offset:3px}
+
+.confirm-box{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.confirm-box .check{background:var(--surface-2);border-color:transparent;font-weight:500}
+
+/* ============================================================
+   9. PANIC SCREEN
+   ============================================================ */
+.panic-bar{
+  display:flex;align-items:center;gap:10px;padding:14px 0 16px;
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(var(--bg) 72%, transparent);
+  backdrop-filter:blur(6px);
+}
+.progress-wrap{flex:1;min-width:0}
+.progress-track{
+  height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;
+}
+.progress-fill{
+  height:100%;width:10%;border-radius:99px;
+  background:linear-gradient(90deg,var(--sage),var(--blue));
+  transition:width .6s var(--ease);
+}
+.progress-label{
+  font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+  margin-top:7px;font-weight:600;
+}
+.stage-host{min-height:52vh}
+.stage{animation:stageIn .5s var(--ease)}
+@keyframes stageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stage-footer{
+  display:flex;gap:12px;margin-top:34px;margin-bottom:80px;
+  padding-top:8px;
+}
+.stage-footer .btn{flex:1}
+.stage-footer .btn-ghost{flex:0 0 auto;min-width:96px}
+
+/* ============================================================
+   10. FLASHBACK STATEMENTS
+   ============================================================ */
+.statements{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.statement{
+  width:100%;text-align:left;padding:18px 20px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px dashed var(--line-strong);
+  color:var(--faint);font-size:.95rem;cursor:pointer;
+  transition:background .45s var(--ease),color .45s var(--ease),
+             border-color .45s var(--ease),transform .3s var(--ease),box-shadow .4s;
+}
+.statement:hover{border-color:var(--sage);color:var(--muted)}
+.statement.revealed{
+  background:var(--sage-soft);border:1px solid transparent;color:var(--text);
+  font-weight:500;cursor:default;
+  animation:revealIn .7s var(--ease);
+  box-shadow:0 4px 18px rgba(126,146,118,.14);
+}
+@keyframes revealIn{from{opacity:.15;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   11. SENSES
+   ============================================================ */
+.sense-dots{display:flex;gap:8px;margin-bottom:22px}
+.sense-dot{
+  height:6px;flex:1;border-radius:99px;background:var(--surface-3);
+  transition:background .5s var(--ease);
+}
+.sense-dot.done{background:var(--sage)}
+.sense-dot.current{background:var(--blue)}
+.sense-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 22px;box-shadow:var(--shadow);animation:stageIn .5s var(--ease);
+}
+.sense-num{
+  font-size:2.6rem;font-weight:300;line-height:1;color:var(--sage);
+  letter-spacing:-.04em;margin-bottom:.35em;
+}
+.sense-label{font-size:1.1rem;font-weight:500;margin-bottom:.25em;letter-spacing:-.01em}
+.sense-hint{font-size:.86rem;color:var(--muted);margin-bottom:1.3em}
+.sense-inputs{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.sense-inputs input{
+  width:100%;padding:13px 16px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:var(--bg);color:var(--text);
+  font-size:1rem;font-family:inherit;
+  transition:border-color .3s,background .3s;
+}
+.sense-inputs input:focus{outline:none;border-color:var(--sage);background:var(--surface)}
+.sense-inputs input::placeholder{color:var(--faint)}
+
+/* ============================================================
+   12. BREATHING
+   ============================================================ */
+.breath-wrap{
+  display:flex;align-items:center;justify-content:center;
+  height:min(46vh,320px);margin:8px 0 22px;position:relative;
+}
+.breath-circle{
+  width:min(58vw,220px);height:min(58vw,220px);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), transparent 62%),
+             linear-gradient(150deg,var(--sage),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:1rem;font-weight:500;letter-spacing:.02em;
+  transform:scale(.62);
+  box-shadow:0 24px 60px rgba(126,146,118,.30);
+  will-change:transform;
+  text-align:center;padding:16px;
+}
+html[data-theme="dark"] .breath-circle{color:#0E1410}
+.breath-circle.idle{animation:breatheIdle 7s ease-in-out infinite}
+@keyframes breatheIdle{0%,100%{transform:scale(.68)}50%{transform:scale(.78)}}
+html[data-motion="reduced"] .breath-circle.idle{animation:none;transform:scale(.72)}
+
+.seg{
+  display:inline-flex;padding:5px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--line);gap:4px;
+  margin:0 auto 18px;width:100%;max-width:340px;
+}
+.seg-btn{
+  flex:1;padding:10px 12px;border-radius:999px;border:none;background:transparent;
+  color:var(--muted);font-size:.88rem;font-weight:500;cursor:pointer;
+  transition:background .3s,color .3s,box-shadow .3s;
+}
+.seg-btn.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.breath-timer{
+  text-align:center;font-size:1.5rem;font-weight:300;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums;
+}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .btn{flex:1;min-width:110px}
+
+/* ============================================================
+   13. GROUNDING CARDS
+   ============================================================ */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{
+  text-align:left;padding:18px 16px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--line);cursor:pointer;
+  color:var(--text);transition:transform .28s var(--ease),background .35s,
+             border-color .35s,box-shadow .3s;
+  position:relative;
+}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card:active{transform:scale(.985)}
+.card .card-ico{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--blue-soft);color:var(--blue);margin-bottom:12px;
+  transition:background .35s,color .35s;
+}
+.card .card-ico svg{width:18px;height:18px}
+.card .card-txt{font-size:.88rem;line-height:1.45}
+.card.done{background:var(--sage-soft);border-color:transparent}
+.card.done .card-ico{background:var(--sage);color:#fff}
+.card.done::after{
+  content:"✓";position:absolute;top:12px;right:14px;color:var(--sage-deep);
+  font-size:.9rem;font-weight:700;
+}
+
+.orient{display:flex;flex-direction:column;gap:12px}
+.field{
+  display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted);
+}
+.field input,.field textarea{
+  width:100%;padding:12px 15px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:var(--surface);color:var(--text);
+  font-size:1rem;font-family:inherit;resize:vertical;
+  transition:border-color .3s;
+}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--sage)}
+
+/* ============================================================
+   14. MUSCLE FIGURE
+   ============================================================ */
+.figure-wrap{
+  display:flex;justify-content:center;margin:6px 0 20px;
+}
+.figure{width:min(52vw,190px);height:auto}
+.figure .body-base circle,.figure .body-base rect,.figure .body-base path{
+  fill:var(--surface-3);
+}
+.regions ellipse,.regions rect{
+  fill:var(--sage);opacity:0;
+  transition:opacity .55s var(--ease);
+  transform-origin:center;
+}
+.regions .active{opacity:.62;animation:regionPulse 2.6s ease-in-out infinite}
+@keyframes regionPulse{0%,100%{opacity:.45}50%{opacity:.72}}
+html[data-motion="reduced"] .regions .active{animation:none;opacity:.6}
+.muscle-name{
+  text-align:center;font-size:1.2rem;font-weight:500;letter-spacing:-.01em;
+  margin-bottom:6px;text-transform:capitalize;
+}
+.muscle-instr{
+  text-align:center;font-size:.93rem;color:var(--muted);min-height:3.2em;
+  margin-bottom:8px;
+}
+.muscle-count{
+  text-align:center;font-size:2rem;font-weight:300;color:var(--sage);
+  font-variant-numeric:tabular-nums;min-height:2.4rem;
+}
+
+/* ============================================================
+   15. SYMPTOM CHIPS
+   ============================================================ */
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.chip{
+  padding:11px 17px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font-size:.88rem;cursor:pointer;
+  transition:background .3s,color .3s,border-color .3s,transform .2s var(--ease);
+}
+.chip:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.chip.on{background:var(--sage);border-color:transparent;color:#fff}
+html[data-theme="dark"] .chip.on{color:#101410}
+.symptom-tip{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:18px;margin-bottom:11px;animation:stageIn .45s var(--ease);
+}
+.symptom-tip h4{font-size:.95rem;font-weight:600;margin-bottom:.4em;color:var(--sage-deep)}
+.symptom-tip p{font-size:.89rem;color:var(--muted);line-height:1.6}
+
+/* ============================================================
+   16. JOURNAL / SLIDER
+   ============================================================ */
+.journal{display:flex;flex-direction:column;gap:20px}
+.slider-row{display:flex;align-items:center;gap:14px}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:99px;
+  background:var(--surface-3);outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  background:var(--sage);border:3px solid var(--surface);cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+input[type="range"]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:var(--sage);
+  border:3px solid var(--surface);cursor:pointer;
+}
+.slider-val{
+  font-size:1.15rem;font-weight:500;min-width:2.6em;text-align:center;
+  color:var(--sage);font-variant-numeric:tabular-nums;
+}
+.save-note{
+  font-size:.84rem;color:var(--sage-deep);margin-top:10px;
+  opacity:0;transition:opacity .4s;
+}
+.save-note.show{opacity:1}
+
+/* ============================================================
+   17. MODAL
+   ============================================================ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(20,20,18,.42);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:22px;
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease);
+}
+html[data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.62)}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{
+  width:100%;max-width:420px;background:var(--surface);
+  border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow-lg);
+  border:1px solid var(--line);
+  transform:translateY(14px) scale(.98);transition:transform .4s var(--ease);
+}
+.modal-backdrop.open .modal{transform:none}
+.modal h3{font-size:1.15rem;font-weight:500;margin-bottom:.6em;letter-spacing:-.01em}
+.modal p{font-size:.92rem;color:var(--muted);line-height:1.6;margin-bottom:1.4em}
+.modal-actions{display:flex;flex-direction:column;gap:10px}
+.modal-actions .btn{width:100%}
+
+/* ============================================================
+   18. SETTINGS PANEL
+   ============================================================ */
+.settings-panel{
+  position:fixed;inset:0;z-index:190;pointer-events:none;
+}
+.settings-backdrop{
+  position:absolute;inset:0;background:rgba(20,20,18,.35);
+  opacity:0;transition:opacity .4s var(--ease);backdrop-filter:blur(4px);
+}
+html[data-theme="dark"] .settings-backdrop{background:rgba(0,0,0,.55)}
+.settings-sheet{
+  position:absolute;top:0;right:0;bottom:0;width:min(92vw,400px);
+  background:var(--surface);border-left:1px solid var(--line);
+  padding:22px 22px calc(30px + env(safe-area-inset-bottom));
+  transform:translateX(102%);transition:transform .45s var(--ease);
+  overflow-y:auto;box-shadow:-14px 0 50px rgba(0,0,0,.12);
+}
+.settings-panel.open{pointer-events:auto}
+.settings-panel.open .settings-backdrop{opacity:1}
+.settings-panel.open .settings-sheet{transform:none}
+.setting-group{margin-bottom:26px}
+.setting-label{
+  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);font-weight:700;margin-bottom:10px;
+}
+.setting-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.setting-head h2{font-size:1.15rem;font-weight:500}
+.opt-row{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:999px}
+.opt-row button{
+  flex:1;padding:10px 8px;border:none;border-radius:999px;background:transparent;
+  color:var(--muted);font-size:.83rem;font-weight:500;cursor:pointer;
+  transition:background .3s,color .3s,box-shadow .3s;
+}
+.opt-row button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.vol-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+
+/* ============================================================
+   19. FLOATING GROUND BUTTON
+   ============================================================ */
+.ground-fab{
+  position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:100;display:inline-flex;align-items:center;gap:8px;
+  padding:13px 20px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);
+  font-size:.82rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  cursor:pointer;box-shadow:var(--shadow-lg);
+  transition:transform .3s var(--ease),box-shadow .3s,opacity .3s,background .3s;
+}
+.ground-fab:hover{transform:translateY(-2px)}
+.ground-fab:active{transform:scale(.96)}
+.ground-fab.hidden{opacity:0;pointer-events:none;transform:translateY(10px)}
+.ground-fab svg{width:15px;height:15px;color:var(--sage)}
+
+/* ============================================================
+   20. QUICK GROUNDING
+   ============================================================ */
+.ground-section{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+.ground-section h3{
+  font-size:1rem;font-weight:600;margin-bottom:.7em;letter-spacing:-.01em;
+}
+.ground-line{
+  font-size:.95rem;color:var(--muted);line-height:1.7;
+  padding:5px 0;
+}
+.ground-543{display:flex;flex-direction:column;gap:14px}
+.g543-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.g543-label{font-size:.88rem;color:var(--muted);min-width:140px;flex:1}
+.g543-dots{display:flex;gap:6px}
+.g543-dot{
+  width:28px;height:28px;min-width:28px;border-radius:50%;border:1.5px solid var(--line-strong);
+  background:transparent;cursor:pointer;font-size:.7rem;color:var(--faint);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .3s,border-color .3s,color .3s,transform .2s var(--ease);
+}
+.g543-dot:hover{transform:scale(1.1)}
+.g543-dot.on{background:var(--sage);border-color:var(--sage);color:#fff}
+html[data-theme="dark"] .g543-dot.on{color:#101410}
+
+.mini-breath{
+  width:120px;height:120px;border-radius:50%;margin:6px auto 14px;
+  background:linear-gradient(150deg,var(--sage),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.82rem;font-weight:500;text-align:center;padding:12px;
+  transform:scale(.7);
+  box-shadow:0 16px 40px rgba(126,146,118,.28);
+}
+html[data-theme="dark"] .mini-breath{color:#0E1410}
+
+/* ============================================================
+   21. COMPLETION
+   ============================================================ */
+.complete-wrap{text-align:center;padding-top:clamp(24px,8vh,70px)}
+.complete-title{
+  font-size:clamp(1.35rem,5.6vw,1.9rem);font-weight:500;letter-spacing:.06em;
+  line-height:1.3;margin-bottom:.7em;color:var(--sage-deep);
+}
+.complete-sub{color:var(--muted);font-size:.98rem;max-width:32em;margin:0 auto 2em}
+.badge-ring{
+  width:110px;height:110px;border-radius:50%;margin:0 auto 26px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--sage-soft);position:relative;
+}
+.badge-ring::before{
+  content:"";position:absolute;inset:-10px;border-radius:50%;
+  border:1.5px solid var(--sage);opacity:.28;
+  animation:ringPulse 4s ease-in-out infinite;
+}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.28}50%{transform:scale(1.08);opacity:.12}}
+.badge-ring span{font-size:1.7rem;font-weight:300;color:var(--sage-deep)}
+.stat-row{
+  display:flex;justify-content:center;gap:30px;margin-bottom:2.4em;flex-wrap:wrap;
+}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.7rem;font-weight:400;color:var(--text);letter-spacing:-.02em}
+.stat span{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600}
+
+/* ============================================================
+   22. LOVE CARD
+   ============================================================ */
+.love-card{
+  margin:34px 0 12px;
+  padding:30px 24px 26px;
+  border-radius:var(--radius);
+  background:linear-gradient(150deg, var(--sage-soft), var(--blue-soft));
+  text-align:center;
+  border:1px solid var(--line);
+  animation:loveIn 1.4s var(--ease) .35s both;
+}
+@keyframes loveIn{
+  from{opacity:0;transform:translateY(18px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+.love-heart{
+  width:34px;height:34px;margin:0 auto 18px;display:block;
+  fill:var(--sage-deep);
+  animation:heartBeat 3.2s ease-in-out infinite;
+}
+@keyframes heartBeat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.12)}
+}
+html[data-motion="reduced"] .love-heart{animation:none}
+html[data-motion="reduced"] .love-card{animation:none}
+.love-eyebrow{
+  font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--sage-deep);font-weight:700;margin-bottom:.8em;
+}
+.love-text{
+  font-size:clamp(1.3rem,5.5vw,1.65rem);
+  font-weight:500;letter-spacing:-.01em;
+  color:var(--text);margin-bottom:.5em;line-height:1.3;
+}
+.love-sub{
+  font-size:.93rem;color:var(--muted);line-height:1.6;
+}
+
+/* ============================================================
+   23. HELP SCREEN
+   ============================================================ */
+.help-list{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:10px}
+.help-list li{
+  padding:15px 18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);font-size:.92rem;line-height:1.55;
+}
+.help-list li b{display:block;margin-bottom:.15em;font-weight:600}
+.help-list li span{color:var(--muted);font-size:.87rem}
+
+/* ============================================================
+   24. MISC
+   ============================================================ */
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.stack{display:flex;flex-direction:column;gap:12px}
+.mt-1{margin-top:1em}
+.mt-2{margin-top:2em}
+.center{text-align:center}
+.call-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  width:100%;padding:18px 22px;border-radius:var(--radius);
+  text-decoration:none;font-size:1rem;font-weight:600;color:#fff;
+  transition:transform .25s var(--ease),box-shadow .3s;
+}
+.call-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.call-btn:active{transform:scale(.985)}
+.call-ambulance{background:var(--danger)}
+.call-police{background:#4A5A6B}
+.call-btn .num{font-size:1.45rem;font-weight:400;letter-spacing:.04em}
+.call-btn small{display:block;font-size:.72rem;font-weight:500;opacity:.85;letter-spacing:.08em;text-transform:uppercase}
+
+@media (min-width:720px){
+  .app{padding:0 32px 140px}
+  .options{gap:16px}
+  .option{padding:24px}
+  .stage-footer{margin-bottom:60px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand" id="brandLabel">Stillpoint</div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Open settings" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <main id="main">
+
+    <!-- ================= HOME ================= -->
+    <section class="screen active" data-screen="home" aria-labelledby="homeTitle">
+      <div class="home-wrap">
+        <p class="eyebrow">A calm companion</p>
+        <h1 class="display" id="homeTitle">Hey Salma, what's happening right now?</h1>
+        <p class="sub">Whatever you're experiencing, you don't have to navigate it alone. Let's take this one step at a time.</p>
+
+        <div class="options">
+          <button class="option" data-action="heart">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 0 0 0-7.1z"/>
+              </svg>
+            </span>
+            <span class="option-body">
+              <span class="option-title">Heart pain</span>
+              <span class="option-desc">Experiencing chest discomfort, tightness or heart-related symptoms?</span>
+            </span>
+          </button>
+
+          <button class="option" data-action="panic">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 13c2.2 0 2.6-5 4.8-5S9.6 17 11.8 17s2.6-8 4.8-8 2.4 4 5.4 4"/>
+              </svg>
+            </span>
+            <span class="option-body">
+              <span class="option-title">Panic attack</span>
+              <span class="option-desc">Feeling overwhelmed, experiencing a panic attack or having a traumatic flashback?</span>
+            </span>
+          </button>
+
+          <button class="option option-emergency" data-action="emergency">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.2 21 19.2H3z"/>
+                <path d="M12 9.6v4.1"/>
+                <path d="M12 16.6h.01"/>
+              </svg>
+            </span>
+            <span class="option-body">
+              <span class="option-title">Emergency — use only when urgent</span>
+              <span class="option-desc">For immediate medical or personal safety emergencies.</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="home-foot">
+          <button class="link-btn" data-action="help">Professional help</button>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <button class="link-btn" data-action="settings">Settings &amp; accessibility</button>
+        </div>
+
+        <p class="fineprint">
+          This is a supportive self-management tool. It does not diagnose, treat, or replace medical
+          or psychological care. In an emergency, contact your local emergency services.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= HEART ================= -->
+    <section class="screen" data-screen="heart" aria-labelledby="heartTitle">
+      <h2 class="stage-title" id="heartTitle">Let's check your chest symptoms first.</h2>
+      <p class="lead">Before anything else, we need to be honest about one thing: chest pain should never automatically be assumed to be anxiety or PTSD.</p>
+
+      <div class="panel panel-danger">
+        <div class="panel-title">Important medical safety notice</div>
+        <p>Panic attacks can cause real chest tightness, but they are not the only — or the most dangerous — possible cause. Heart and lung problems can feel very similar.</p>
+        <p>This page cannot examine you and cannot rule anything out. If you are in doubt, seek medical assessment.</p>
+      </div>
+
+      <h3 class="sub-heading">Do any of these apply right now?</h3>
+      <p class="lead">Select anything that is true for you.</p>
+
+      <ul class="checklist" id="redFlags" role="list">
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Severe or crushing chest pain</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Pain that is new, or different from anything you've had before</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Pain that is persistent and not easing</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Breathlessness, or difficulty breathing at rest</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Fainting, near-fainting, or feeling you might collapse</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Cold sweating, clamminess, or grey/pale skin</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Pain radiating to the arm, jaw, neck, back or stomach</span></label></li>
+        <li><label class="check"><input type="checkbox" data-flag><span class="box"></span><span class="txt">Palpitations with dizziness or breathlessness</span></label></li>
+      </ul>
+
+      <div id="heartResult" class="mt-2" aria-live="polite"></div>
+
+      <div class="stage-footer">
+        <button class="btn btn-ghost" data-action="home">Back</button>
+      </div>
+    </section>
+
+    <!-- ================= EMERGENCY ================= -->
+    <section class="screen" data-screen="emergency" aria-labelledby="emgTitle">
+      <h2 class="stage-title" id="emgTitle">Are you experiencing an immediate emergency?</h2>
+      <p class="lead">This page cannot contact anyone for you. You must choose to make the call yourself.</p>
+
+      <div class="stack" style="margin-bottom:22px">
+        <a class="call-btn call-ambulance" href="tel:123" id="callAmbulance">
+          <span>
+            <small>Ambulance — Egypt</small>
+            Call ambulance
+          </span>
+          <span class="num">123</span>
+        </a>
+        <a class="call-btn call-police" href="tel:122" id="callPolice">
+          <span>
+            <small>Police — Egypt</small>
+            Call police
+          </span>
+          <span class="num">122</span>
+        </a>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">What happens when you tap a button</div>
+        <p>Tapping a number opens your phone's dialler with that number filled in, or places the call directly, depending on your device. Emergency services answer — this website is not involved and has not contacted anyone.</p>
+        <p>If you cannot speak safely, stay on the line and try to make a sound, or use your phone's emergency SOS feature.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Outside Egypt?</div>
+        <p>Set your local emergency number below. It is stored only on this device.</p>
+        <div class="field mt-1">
+          <label for="customEmg">Your country's emergency number</label>
+          <input type="tel" id="customEmg" inputmode="tel" placeholder="e.g. 112" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div id="customEmgOut" class="mt-1"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-ghost" data-action="home">Back</button>
+      </div>
+    </section>
+
+    <!-- ================= PANIC PROTOCOL ================= -->
+    <section class="screen" data-screen="panic" aria-labelledby="panicHeading">
+      <div class="panic-bar">
+        <button class="icon-btn" id="btnStageBackTop" aria-label="Previous stage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" id="progressLabel" aria-live="polite">Stage 1 of 10</div>
+        </div>
+        <button class="icon-btn" id="btnPause" aria-label="Pause session">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>
+        </button>
+        <button class="icon-btn" id="btnExit" aria-label="Exit session">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <h2 class="sr-only" id="panicHeading">Guided panic and flashback recovery protocol</h2>
+      <div id="stageHost" class="stage-host" aria-live="polite"></div>
+
+      <div class="stage-footer">
+        <button class="btn btn-ghost" id="btnStageBack">Back</button>
+        <button class="btn btn-primary" id="btnStageNext">Continue</button>
+      </div>
+    </section>
+
+    <!-- ================= COMPLETE ================= -->
+    <section class="screen" data-screen="complete" aria-labelledby="completeTitle">
+      <div class="complete-wrap">
+        <div class="badge-ring" aria-hidden="true"><span>✓</span></div>
+        <h2 class="complete-title" id="completeTitle">YOU MADE IT THROUGH THIS MOMENT.</h2>
+        <p class="complete-sub">You don't have to feel completely okay right now. Taking steps towards safety and grounding yourself is enough.</p>
+
+        <div class="stat-row">
+          <div class="stat"><b id="statStages">10</b><span>Stages visited</span></div>
+          <div class="stat"><b id="statMinutes">—</b><span>Minutes</span></div>
+        </div>
+
+        <div class="panel" style="text-align:left">
+          <div class="panel-title">A gentle reminder</div>
+          <p>Completing this sequence does not mean PTSD has been treated, and it does not confirm that you are medically safe. It means you got through this moment — and that matters.</p>
+          <p>If episodes keep happening, please consider professional support. Trauma-focused therapy is effective, and you deserve it.</p>
+        </div>
+
+        <div class="stack mt-2">
+          <button class="btn btn-primary btn-block" data-action="home">Return to home</button>
+          <button class="btn btn-ghost btn-block" data-action="ground">Repeat a grounding exercise</button>
+          <button class="btn btn-ghost btn-block" data-action="help">Professional help</button>
+        </div>
+
+        <div class="love-card">
+          <svg class="love-heart" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 0 0 0-7.1z"/>
+          </svg>
+          <p class="love-eyebrow">One more thing</p>
+          <p class="love-text">I really love you, Salma.</p>
+          <p class="love-sub">You don't have to go through any of this alone. I'm right here.</p>
+        </div>
+
+        <p class="fineprint">You can close this page at any time. Nothing is being sent anywhere.</p>
+      </div>
+    </section>
+
+    <!-- ================= QUICK GROUNDING ================= -->
+    <section class="screen" data-screen="ground" aria-labelledby="groundTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
+        <h2 class="stage-title" id="groundTitle" style="margin:0">Ground me</h2>
+        <button class="icon-btn" id="closeGround" aria-label="Close grounding">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="ground-section">
+        <h3>Right now</h3>
+        <p class="ground-line">You are here, in the present moment.</p>
+        <p class="ground-line">This feeling is a response, not a prediction.</p>
+        <p class="ground-line">You do not have to solve anything right now.</p>
+        <p class="ground-line">One small action is enough.</p>
+      </div>
+
+      <div class="ground-section">
+        <h3>5-4-3-2-1 — tap a dot as you notice each thing</h3>
+        <div class="ground-543" id="ground543"></div>
+      </div>
+
+      <div class="ground-section">
+        <h3>Gentle breathing</h3>
+        <div class="mini-breath" id="miniBreath">Ready</div>
+        <div class="row">
+          <button class="btn btn-primary" id="miniStart">Start</button>
+          <button class="btn btn-ghost" id="miniStop" disabled>Stop</button>
+        </div>
+        <p class="hint mt-1">Never force your breath. If focusing on it makes things worse, stop and use the sensory exercise instead.</p>
+      </div>
+
+      <div class="ground-section">
+        <h3>Physical grounding</h3>
+        <ul class="checklist" id="quickPhysical">
+          <li><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">Press both feet firmly into the floor.</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">Hold something cool — a water bottle, a glass, a damp cloth.</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">Touch a textured object and describe it to yourself.</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">Push your palms together gently and notice the pressure.</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">Look around and name five colours you can see.</span></label></li>
+        </ul>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-ghost btn-block" id="closeGroundBottom">Back</button>
+      </div>
+    </section>
+
+    <!-- ================= HELP ================= -->
+    <section class="screen" data-screen="help" aria-labelledby="helpTitle">
+      <h2 class="stage-title" id="helpTitle">Professional help</h2>
+      <p class="lead">Stillpoint is a supportive self-management tool. It is not therapy, and it is not a substitute for professional assessment or treatment.</p>
+
+      <div class="panel panel-warn">
+        <div class="panel-title">What this website cannot do</div>
+        <p>It cannot diagnose PTSD, panic disorder, or any medical condition. It cannot assess your physical health. It cannot provide crisis intervention.</p>
+        <p>It is designed to help you get through a difficult moment — not to treat what causes those moments.</p>
+      </div>
+
+      <h3 class="sub-heading">Support worth asking for</h3>
+      <ul class="help-list">
+        <li><b>Trauma-focused CBT</b><span>A structured, evidence-based therapy specifically for PTSD and trauma responses.</span></li>
+        <li><b>EMDR</b><span>Eye Movement Desensitisation and Reprocessing — a well-evidenced trauma therapy.</span></li>
+        <li><b>Professional psychotherapy</b><span>Longer-term work with a qualified therapist who understands trauma.</span></li>
+        <li><b>Psychiatric assessment</b><span>If symptoms are severe, persistent, or affecting sleep, work or relationships.</span></li>
+        <li><b>Medical evaluation</b><span>For any new, severe or unusual physical symptoms — especially chest pain, breathlessness or fainting.</span></li>
+      </ul>
+
+      <div class="panel">
+        <div class="panel-title">When to seek help sooner</div>
+        <p>Please reach out to a professional if episodes are becoming more frequent, if you are avoiding more and more of daily life, if you feel unable to keep yourself safe, or if physical symptoms are new or worsening.</p>
+        <p>You do not need to be in crisis to deserve support.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">If you are in immediate danger</div>
+        <p>Use the emergency screen. In Egypt, ambulance <a href="tel:123">123</a> and police <a href="tel:122">122</a>.</p>
+        <button class="btn btn-ghost btn-block mt-1" data-action="emergency">Open emergency screen</button>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-ghost btn-block" data-action="home">Back</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button class="ground-fab" id="groundFab" aria-label="Open quick grounding exercise">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 21s-7-4.4-7-9.6A4 4 0 0 1 12 8.6 4 4 0 0 1 19 11.4C19 16.6 12 21 12 21z"/>
+  </svg>
+  Ground me
+</button>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Title</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-backdrop" data-close-settings></div>
+  <div class="settings-sheet">
+    <div class="setting-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="icon-btn" data-close-settings aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Appearance</div>
+      <div class="opt-row" data-setting="theme">
+        <button data-value="light">Light</button>
+        <button data-value="dark">Dark</button>
+        <button data-value="system">System</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Motion</div>
+      <div class="opt-row" data-setting="motion">
+        <button data-value="full">Full</button>
+        <button data-value="reduced">Reduced</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Contrast</div>
+      <div class="opt-row" data-setting="contrast">
+        <button data-value="normal">Normal</button>
+        <button data-value="high">High</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Text size</div>
+      <div class="opt-row" data-setting="size">
+        <button data-value="normal">Normal</button>
+        <button data-value="large">Large</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Ambient sound</div>
+      <div class="opt-row" data-setting="sound">
+        <button data-value="off">Off</button>
+        <button data-value="on">On</button>
+      </div>
+      <div class="vol-row">
+        <span class="hint" style="min-width:56px">Volume</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="30" aria-label="Ambient sound volume">
+      </div>
+      <p class="hint mt-1">Sound never plays automatically. Nothing else on this site produces audio.</p>
+    </div>
+
+    <p class="hint">All settings are stored only on this device.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const html = document.documentElement;
+
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function removeStore(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+function formatTime(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ":" + String(r).padStart(2, "0");
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+const DEFAULT_SETTINGS = {
+  theme: "light", motion: "full", contrast: "normal",
+  size: "normal", sound: "off", volume: 30
+};
+let settings = Object.assign({}, DEFAULT_SETTINGS, read("stillpoint.settings", {}));
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!read("stillpoint.settings", null) && prefersReducedMotion) settings.motion = "reduced";
+
+let audioCtx = null, ambientSource = null, ambientGain = null;
+
+function startAmbient() {
+  if (audioCtx) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.2;
+    }
+    ambientSource = audioCtx.createBufferSource();
+    ambientSource.buffer = buffer;
+    ambientSource.loop = true;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 750;
+    ambientGain = audioCtx.createGain();
+    ambientGain.gain.value = (settings.volume / 100) * 0.15;
+    ambientSource.connect(filter);
+    filter.connect(ambientGain);
+    ambientGain.connect(audioCtx.destination);
+    ambientSource.start();
+  } catch (e) { /* unavailable */ }
+}
+function stopAmbient() {
+  if (ambientSource) {
+    try { ambientSource.stop(); } catch (e) {}
+    try { ambientSource.disconnect(); } catch (e) {}
+    ambientSource = null;
+  }
+  if (ambientGain) { try { ambientGain.disconnect(); } catch (e) {} ambientGain = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+}
+
+function applySettings() {
+  let theme = settings.theme;
+  if (theme === "system") {
+    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  html.dataset.theme = theme;
+  html.dataset.motion = settings.motion;
+  html.dataset.contrast = settings.contrast;
+  html.dataset.size = settings.size;
+
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.content = theme === "dark" ? "#14161A" : "#F6F4EF";
+
+  $$("[data-setting]").forEach(group => {
+    const key = group.dataset.setting;
+    $$("button", group).forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.value === settings[key]);
+    });
+  });
+  const vol = $("#volumeSlider");
+  if (vol) vol.value = settings.volume;
+
+  if (settings.sound === "on") {
+    startAmbient();
+    if (ambientGain) ambientGain.gain.value = (settings.volume / 100) * 0.15;
+  } else {
+    stopAmbient();
+  }
+  store("stillpoint.settings", settings);
+}
+
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (settings.theme === "system") applySettings();
+});
+
+/* ============================================================
+   SCREEN ROUTER
+   ============================================================ */
+const screens = {};
+$$(".screen").forEach(el => { screens[el.dataset.screen] = el; });
+let currentScreen = "home";
+let groundReturn = "home";
+let groundReturnStage = 0;
+let activeBreath = null;
+let stageCleanup = null;
+let timers = [];
+
+function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+function stopAllTimers() { timers.forEach(clearTimeout); timers = []; }
+
+function updateGroundFab() {
+  const fab = $("#groundFab");
+  const hide = currentScreen === "emergency" || currentScreen === "ground";
+  fab.classList.toggle("hidden", hide);
+  fab.setAttribute("aria-hidden", hide ? "true" : "false");
+  fab.tabIndex = hide ? -1 : 0;
+}
+
+function showScreen(name) {
+  if (!screens[name]) return;
+  if (activeBreath) { try { activeBreath.stop(); } catch (e) {} activeBreath = null; }
+  stopAllTimers();
+  Object.values(screens).forEach(el => el.classList.remove("active"));
+  screens[name].classList.add("active");
+  currentScreen = name;
+  window.scrollTo(0, 0);
+  updateGroundFab();
+  const heading = screens[name].querySelector("h1, h2");
+  if (heading) {
+    heading.setAttribute("tabindex", "-1");
+    setTimeout(() => heading.focus({ preventScroll: true }), 60);
+  }
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+let modalEscapeHandler = null;
+function openModal({ title, text, buttons }) {
+  const backdrop = $("#modalBackdrop");
+  $("#modalTitle").textContent = title;
+  $("#modalText").textContent = text || "";
+  const host = $("#modalActions");
+  host.innerHTML = "";
+  buttons.forEach(b => {
+    const el = document.createElement("button");
+    el.className = "btn " + (b.className || "btn-ghost");
+    el.textContent = b.label;
+    el.addEventListener("click", () => {
+      closeModal();
+      if (b.onClick) b.onClick();
+    });
+    host.appendChild(el);
+  });
+  backdrop.classList.add("open");
+  setTimeout(() => { const f = host.querySelector(".btn"); if (f) f.focus(); }, 60);
+  modalEscapeHandler = e => { if (e.key === "Escape") closeModal(); };
+  document.addEventListener("keydown", modalEscapeHandler);
+}
+function closeModal() {
+  $("#modalBackdrop").classList.remove("open");
+  if (modalEscapeHandler) {
+    document.removeEventListener("keydown", modalEscapeHandler);
+    modalEscapeHandler = null;
+  }
+}
+
+/* ============================================================
+   BREATHING ENGINE
+   ============================================================ */
+function createBreathEngine({ circle, label, remaining, getDuration, onEnd }) {
+  const INHALE = 4, EXHALE = 5, CYCLE = INHALE + EXHALE;
+  let raf = null, running = false, paused = false;
+  let elapsed = 0, lastTs = 0, duration = 60;
+  const reduced = () => html.dataset.motion === "reduced";
+
+  function setScale(v) {
+    if (reduced()) return;
+    circle.style.transform = "scale(" + v.toFixed(3) + ")";
+  }
+  function frame(ts) {
+    if (!running) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.2);
+    lastTs = ts;
+    if (!paused) elapsed += dt;
+    const t = elapsed % CYCLE;
+    if (t < INHALE) {
+      if (label) label.textContent = "Breathe in…";
+      setScale(0.62 + 0.38 * (t / INHALE));
+    } else {
+      if (label) label.textContent = "Breathe out…";
+      setScale(1 - 0.38 * ((t - INHALE) / EXHALE));
+    }
+    if (remaining) remaining.textContent = formatTime(Math.max(0, duration - elapsed));
+    if (elapsed >= duration) {
+      stop();
+      if (onEnd) onEnd();
+      return;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function start(seconds) {
+    duration = seconds || getDuration() || 60;
+    elapsed = 0; lastTs = 0; running = true; paused = false;
+    circle.classList.remove("idle");
+    setScale(0.62);
+    if (remaining) remaining.textContent = formatTime(duration);
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+  function pause() { paused = true; if (label) label.textContent = "Paused"; }
+  function resume() { paused = false; }
+  function stop() {
+    running = false; paused = false;
+    cancelAnimationFrame(raf);
+    raf = null;
+    if (label) label.textContent = "Ready";
+    setScale(0.62);
+    circle.classList.add("idle");
+  }
+  return { start, pause, resume, stop,
+           isRunning: () => running, isPaused: () => paused };
+}
+
+/* ============================================================
+   SESSION STATE
+   ============================================================ */
+const session = { stage: 0, completed: new Set(), startedAt: null };
+
+/* ============================================================
+   DATA
+   ============================================================ */
+const FLASHBACK_STATEMENTS = [
+  "I'm experiencing a trauma response.",
+  "This is a memory, not the present.",
+  "I'm here, not there.",
+  "I can check my surroundings for present-day danger.",
+  "I don't need to solve anything right now.",
+  "I can take this one moment at a time."
+];
+
+const SENSES = [
+  { n: 5, label: "Things you can see", hint: "Look slowly around the room. Notice colour, shape and light." },
+  { n: 4, label: "Things you can feel", hint: "Notice pressure, texture and temperature." },
+  { n: 3, label: "Things you can hear", hint: "Near sounds and far sounds. Even silence has a sound." },
+  { n: 2, label: "Things you can smell", hint: "Or two smells you like, or remember." },
+  { n: 1, label: "One thing you can taste", hint: "Or a taste you remember clearly." }
+];
+
+const GROUNDING_CARDS = [
+  { id: "bottle", text: "Hold a cool water bottle.", icon: '<path d="M10 3h4v3l1 2v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V8l1-2z"/>' },
+  { id: "hands", text: "Wash your hands with comfortably cool water.", icon: '<path d="M7 12V6a2 2 0 1 1 4 0v6M11 11V4a2 2 0 1 1 4 0v7M15 11V6a2 2 0 1 1 4 0v9a5 5 0 0 1-5 5h-2a6 6 0 0 1-6-6v-3a2 2 0 1 1 4 0"/>' },
+  { id: "texture", text: "Touch a textured object.", icon: '<path d="M4 8h16M4 12h16M4 16h16"/>' },
+  { id: "feet", text: "Press your feet against the floor.", icon: '<path d="M8 4c1.5 0 2 1.5 2 3s-.5 3-2 3-2-1.5-2-3 .5-3 2-3zM16 4c1.5 0 2 1.5 2 3s-.5 3-2 3-2-1.5-2-3 .5-3 2-3zM6 14h4v6H6zM14 14h4v6h-4z"/>' },
+  { id: "pillow", text: "Hold a comfortable pillow or blanket.", icon: '<rect x="3" y="7" width="18" height="10" rx="5"/>' }
+];
+
+const MUSCLES = [
+  { id: "shoulders", name: "Shoulders" },
+  { id: "hands", name: "Hands" },
+  { id: "jaw", name: "Jaw" },
+  { id: "forehead", name: "Forehead" },
+  { id: "tongue", name: "Tongue" },
+  { id: "stomach", name: "Stomach" },
+  { id: "legs", name: "Legs" }
+];
+
+const SYMPTOMS = [
+  { id: "racing", label: "Racing heart", tip: "A fast heartbeat is a normal part of the stress response. Sit down, place a hand on your chest, and let it be there without fighting it. It usually settles within a few minutes. If it does not settle, or comes with chest pain, breathlessness or fainting, seek medical help." },
+  { id: "trembling", label: "Trembling", tip: "Trembling is your body releasing adrenaline. Let it happen. Slowly tense your hands for a few seconds, then release — or press your palms together and notice the pressure." },
+  { id: "nausea", label: "Nausea", tip: "Sit upright, breathe gently, and sip cool water if you can. Fresh air and a cool cloth on the back of your neck often help. Nausea that does not pass, or comes with severe pain, needs medical assessment." },
+  { id: "dizziness", label: "Dizziness", tip: "Sit or lie down so you cannot fall. Fix your eyes on one still object and describe it to yourself. Get up slowly afterwards. Dizziness with fainting, chest pain or a severe headache needs medical assessment." },
+  { id: "chest", label: "Chest tightness", tip: "The muscles around your chest tighten during panic. Rest one hand on your belly and let your out-breath be slightly longer than your in-breath — gently, never forced. Chest tightness that is new, severe, or comes with breathlessness, sweating or radiating pain needs medical assessment." },
+  { id: "sweating", label: "Sweating", tip: "Sweating is a normal stress response. Loosen tight clothing, cool the room if you can, and wipe your face and neck with cool water." },
+  { id: "tingling", label: "Tingling", tip: "Tingling in the hands or face is common with fast breathing. Slow your breath gently — do not hold your breath and never breathe into a paper bag. Uncurl your hands and let them rest open." },
+  { id: "dereal", label: "Derealization", tip: "Feeling unreal is a protective response, not madness. Press your feet into the floor, hold something with a strong texture, and name five things you can see out loud." },
+  { id: "frozen", label: "Feeling frozen", tip: "Freezing is a trauma response, not weakness or failure. Make one small movement — wiggle your toes, move your eyes slowly around the room, or press your fingertips together." },
+  { id: "crying", label: "Crying", tip: "Crying is a release. Let it happen without judging it. Breathe gently, keep yourself warm, and give yourself time. You are not weak for feeling this." }
+];
+
+const RECOVERY_TASKS = [
+  "Stay somewhere safe.",
+  "Drink some water.",
+  "Eat something if needed and tolerated.",
+  "Wash your face or take a comfortable shower.",
+  "Change uncomfortable or sweaty clothes.",
+  "Relax your muscles.",
+  "Rest.",
+  "Reduce unnecessary stimulation.",
+  "Talk to someone supportive.",
+  "Avoid judging yourself."
+];
+
+const SUPPORT_MESSAGE =
+  "I'm experiencing a PTSD-related flashback and panic response. I feel physically overwhelmed. " +
+  "I don't need questions or explanations right now. I need you to stay with me, speak calmly " +
+  "and help me reconnect with my surroundings. Please don't touch me without asking.";
+
+/* ============================================================
+   STAGES
+   ============================================================ */
+const STAGES = [
+
+/* ---------- 1. PHYSICAL SAFETY ---------- */
+{
+  title: "First, let's make sure you're safe.",
+  nextLabel: "I'm safe — continue",
+  startEnabled: false,
+  html() {
+    const items = [
+      "Move away from anything physically dangerous.",
+      "Sit somewhere comfortable and quiet.",
+      "Lie down if you are dizzy or at risk of falling.",
+      "Loosen tight clothing.",
+      "Reduce excessive noise and stimulation.",
+      "Contact someone trusted if needed.",
+      "Avoid driving or operating machinery."
+    ];
+    return `
+      <h2 class="stage-title">First, let's make sure you're safe.</h2>
+      <p class="lead">Do whatever you can from this list. Even one thing is enough.</p>
+      <ul class="checklist" role="list">
+        ${items.map(t => `
+          <li><label class="check">
+            <input type="checkbox"><span class="box"></span><span class="txt">${t}</span>
+          </label></li>`).join("")}
+      </ul>
+      <div class="confirm-box">
+        <label class="check">
+          <input type="checkbox" id="safeConfirm"><span class="box"></span>
+          <span class="txt">I've done what I can to make myself safer right now.</span>
+        </label>
+      </div>
+    `;
+  },
+  init(root, ctx) {
+    const confirm = $("#safeConfirm", root);
+    ctx.setNextEnabled(false);
+    confirm.addEventListener("change", () => ctx.setNextEnabled(confirm.checked));
+  }
+},
+
+/* ---------- 2. FLASHBACK ---------- */
+{
+  title: "This is a memory, not the present.",
+  nextLabel: "Continue",
+  startEnabled: false,
+  html() {
+    return `
+      <h2 class="stage-title">This is a memory, not the present.</h2>
+      <p class="lead">Tap each statement to bring it into view. Read it slowly, in your own voice if you can.</p>
+      <div class="statements" id="statements">
+        ${FLASHBACK_STATEMENTS.map((_, i) => `
+          <button class="statement" data-i="${i}" type="button">
+            <span class="statement-text">Tap to reveal</span>
+          </button>`).join("")}
+      </div>
+      <button class="btn btn-ghost btn-block" id="repeatBtn" type="button">Repeat these statements</button>
+    `;
+  },
+  init(root, ctx) {
+    const items = $$(".statement", root);
+    const repeatBtn = $("#repeatBtn", root);
+    let revealed = 0;
+    let localTimers = [];
+
+    function clearLocal() { localTimers.forEach(clearTimeout); localTimers = []; }
+    function reveal(el) {
+      if (el.classList.contains("revealed")) return;
+      const i = Number(el.dataset.i);
+      el.querySelector(".statement-text").textContent = FLASHBACK_STATEMENTS[i];
+      el.classList.add("revealed");
+      revealed++;
+      if (revealed >= items.length) ctx.setNextEnabled(true);
+    }
+
+    ctx.setNextEnabled(false);
+
+    items.forEach(el => el.addEventListener("click", () => reveal(el)));
+
+    repeatBtn.addEventListener("click", () => {
+      clearLocal();
+      revealed = 0;
+      ctx.setNextEnabled(false);
+      items.forEach(el => {
+        el.classList.remove("revealed");
+        el.querySelector(".statement-text").textContent = "Tap to reveal";
+      });
+      items.forEach((el, i) => {
+        localTimers.push(setTimeout(() => reveal(el), 700 * i + 350));
+      });
+    });
+
+    stageCleanup = clearLocal;
+  }
+},
+
+/* ---------- 3. SENSES ---------- */
+{
+  title: "5-4-3-2-1 sensory grounding",
+  nextLabel: "Continue",
+  startEnabled: false,
+  html() { return `<div id="senseArea"></div>`; },
+  init(root, ctx) {
+    const area = $("#senseArea", root);
+    let senseIdx = 0;
+
+    function renderProgress() {
+      return `<div class="sense-dots">${SENSES.map((_, i) =>
+        `<div class="sense-dot ${i < senseIdx ? 'done' : i === senseIdx ? 'current' : ''}"></div>`
+      ).join("")}</div>`;
+    }
+
+    function renderSense() {
+      if (senseIdx >= SENSES.length) {
+        area.innerHTML = `
+          <div class="panel">
+            <div class="panel-title">Beautifully done.</div>
+            <p>You've walked through all five senses. Take a slow breath if that feels comfortable, then continue when you're ready.</p>
+          </div>`;
+        ctx.setNextEnabled(true);
+        return;
+      }
+      const s = SENSES[senseIdx];
+      const inputs = Array.from({length: s.n}, (_, i) =>
+        `<input type="text" placeholder="${i+1} of ${s.n}" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">`
+      ).join("");
+      const dots = Array.from({length: s.n}, (_, i) =>
+        `<button type="button" class="g543-dot" data-i="${i}">${i+1}</button>`
+      ).join("");
+
+      area.innerHTML = `
+        <h2 class="stage-title">5-4-3-2-1 sensory grounding</h2>
+        <p class="lead">One sense at a time. If you'd rather do this mentally, that's completely fine — just press Done.</p>
+        ${renderProgress()}
+        <div class="sense-card">
+          <div class="sense-num">${s.n}</div>
+          <div class="sense-label">${s.label}</div>
+          <div class="sense-hint">${s.hint}</div>
+          <div class="sense-inputs">${inputs}</div>
+          <div class="g543-dots" style="margin-bottom:16px">${dots}</div>
+          <button class="btn btn-primary btn-block" id="senseDone" type="button">Done — next sense</button>
+        </div>
+      `;
+
+      const inputEls = $$(".sense-inputs input", area);
+      const dotEls = $$(".g543-dots .g543-dot", area);
+
+      inputEls.forEach((inp, i) => {
+        inp.addEventListener("input", () => {
+          dotEls[i].classList.toggle("on", inp.value.trim().length > 0);
+        });
+      });
+
+      $("#senseDone", area).addEventListener("click", () => {
+        senseIdx++;
+        renderSense();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    }
+
+    ctx.setNextEnabled(false);
+    renderSense();
+  }
+},
+
+/* ---------- 4. BREATHING ---------- */
+{
+  title: "Let's slow things down gently.",
+  nextLabel: "Continue",
+  startEnabled: false,
+  html() {
+    return `
+      <h2 class="stage-title">Let's slow things down gently.</h2>
+      <p class="lead">Breathe gently through your nose for about 3–4 seconds, then exhale comfortably for 4–6 seconds. Follow the circle if it helps.</p>
+      <div class="seg" role="group" aria-label="Breathing duration">
+        <button class="seg-btn active" data-dur="60">1 min</button>
+        <button class="seg-btn" data-dur="120">2 min</button>
+        <button class="seg-btn" data-dur="180">3 min</button>
+      </div>
+      <div class="breath-wrap">
+        <div class="breath-circle idle" id="breathCircle">Ready</div>
+      </div>
+      <div class="breath-timer" id="breathTimer">1:00</div>
+      <div class="row">
+        <button class="btn btn-primary" id="breathStart" type="button">Start</button>
+        <button class="btn btn-ghost" id="breathPause" type="button" disabled>Pause</button>
+        <button class="btn btn-ghost" id="breathStop" type="button" disabled>Stop</button>
+      </div>
+      <p class="hint mt-1">Never force deep breathing or hold your breath. If focusing on your breath makes you feel worse, stop and skip this exercise.</p>
+      <button class="link-btn mt-1" id="skipBreath" type="button">Skip this exercise</button>
+    `;
+  },
+  init(root, ctx) {
+    const circle = $("#breathCircle", root);
+    const timerEl = $("#breathTimer", root);
+    const startBtn = $("#breathStart", root);
+    const pauseBtn = $("#breathPause", root);
+    const stopBtn = $("#breathStop", root);
+    const skipBtn = $("#skipBreath", root);
+    const durBtns = $$(".seg-btn", root);
+
+    let duration = 60;
+
+    const engine = createBreathEngine({
+      circle,
+      label: circle,
+      remaining: timerEl,
+      getDuration: () => duration,
+      onEnd: () => {
+        startBtn.textContent = "Start again";
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+        ctx.setNextEnabled(true);
+      }
+    });
+    activeBreath = engine;
+
+    ctx.setNextEnabled(false);
+    timerEl.textContent = formatTime(duration);
+
+    startBtn.addEventListener("click", () => {
+      engine.start(duration);
+      startBtn.textContent = "Restart";
+      pauseBtn.disabled = false;
+      stopBtn.disabled = false;
+      pauseBtn.textContent = "Pause";
+      ctx.setNextEnabled(false);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (engine.isPaused()) {
+        engine.resume();
+        pauseBtn.textContent = "Pause";
+      } else {
+        engine.pause();
+        pauseBtn.textContent = "Resume";
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      engine.stop();
+      startBtn.textContent = "Start";
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "Pause";
+      stopBtn.disabled = true;
+      timerEl.textContent = formatTime(duration);
+    });
+
+    skipBtn.addEventListener("click", () => {
+      engine.stop();
+      ctx.setNextEnabled(true);
+    });
+
+    durBtns.forEach(b => {
+      b.addEventListener("click", () => {
+        if (engine.isRunning()) return;
+        durBtns.forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        duration = Number(b.dataset.dur);
+        timerEl.textContent = formatTime(duration);
+      });
+    });
+
+    stageCleanup = () => { engine.stop(); };
+  }
+},
+
+/* ---------- 5. PHYSICAL GROUNDING ---------- */
+{
+  title: "Reconnect with your surroundings.",
+  nextLabel: "Continue",
+  startEnabled: false,
+  html() {
+    return `
+      <h2 class="stage-title">Reconnect with your surroundings.</h2>
+      <p class="lead">Tap any card to mark it done. Even one is enough.</p>
+      <div class="cards" id="groundCards">
+        ${GROUNDING_CARDS.map(c => `
+          <button class="card" data-id="${c.id}" type="button">
+            <span class="card-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
+            </span>
+            <span class="card-txt">${c.text}</span>
+          </button>`).join("")}
+      </div>
+      <h3 class="sub-heading">Orient yourself</h3>
+      <p class="lead">Say these aloud if you can. You can skip the fields and just speak them.</p>
+      <div class="orient">
+        <div class="field"><label for="orientName">My name is</label>
+          <input type="text" id="orientName" placeholder="optional" autocomplete="off"></div>
+        <div class="field"><label for="orientPlace">I am currently in</label>
+          <input type="text" id="orientPlace" placeholder="optional" autocomplete="off"></div>
+        <div class="field"><label for="orientDay">Today is</label>
+          <input type="text" id="orientDay" placeholder="optional" autocomplete="off"></div>
+        <div class="field"><label for="orientAge">I am … years old</label>
+          <input type="text" id="orientAge" placeholder="optional" inputmode="numeric" autocomplete="off"></div>
+      </div>
+    `;
+  },
+  init(root, ctx) {
+    const cards = $$(".card", root);
+    ctx.setNextEnabled(false);
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        card.classList.toggle("done");
+        ctx.setNextEnabled(cards.some(c => c.classList.contains("done")));
+      });
+    });
+  }
+},
+
+/* ---------- 6. MUSCLES ---------- */
+{
+  title: "Let your body relax.",
+  nextLabel: "Continue",
+  startEnabled: false,
+  html() {
+    return `
+      <h2 class="stage-title">Let your body relax.</h2>
+      <p class="lead">Gently tense one muscle group for about three seconds, then release. Never force a contraction, especially if it hurts.</p>
+      <div class="figure-wrap">
+        <svg class="figure" viewBox="0 0 200 270" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="body-base">
+            <rect x="80" y="160" width="16" height="90" rx="8"/>
+            <rect x="104" y="160" width="16" height="90" rx="8"/>
+            <rect x="74" y="62" width="52" height="100" rx="22"/>
+            <rect x="50" y="68" width="16" height="85" rx="8"/>
+            <rect x="134" y="68" width="16" height="85" rx="8"/>
+            <circle cx="100" cy="38" r="26"/>
+          </g>
+          <g class="regions">
+            <ellipse data-muscle="forehead" cx="100" cy="28" rx="17" ry="9"/>
+            <ellipse data-muscle="jaw" cx="100" cy="50" rx="15" ry="8"/>
+            <ellipse data-muscle="tongue" cx="100" cy="54" rx="7" ry="4"/>
+            <ellipse data-muscle="shoulders" cx="100" cy="70" rx="32" ry="10"/>
+            <ellipse data-muscle="hands" cx="58" cy="150" rx="9" ry="11"/>
+            <ellipse data-muscle="hands" cx="142" cy="150" rx="9" ry="11"/>
+            <ellipse data-muscle="stomach" cx="100" cy="112" rx="22" ry="20"/>
+            <ellipse data-muscle="legs" cx="88" cy="205" rx="11" ry="30"/>
+            <ellipse data-muscle="legs" cx="112" cy="205" rx="11" ry="30"/>
+          </g>
+        </svg>
+      </div>
+      <div class="muscle-name" id="muscleName">Shoulders</div>
+      <div class="muscle-instr" id="muscleInstr">Gently tense, then release.</div>
+      <div class="muscle-count" id="muscleCount"></div>
+      <div class="row mt-2">
+        <button class="btn btn-ghost" id="musclePrev" type="button">Previous</button>
+        <button class="btn btn-primary" id="muscleNext" type="button">Next muscle</button>
+      </div>
+      <button class="link-btn mt-1" id="skipMuscles" type="button">Skip this exercise</button>
+    `;
+  },
+  init(root, ctx) {
+    const nameEl = $("#muscleName", root);
+    const instrEl = $("#muscleInstr", root);
+    const countEl = $("#muscleCount", root);
+    const prevBtn = $("#musclePrev", root);
+    const nextBtn = $("#muscleNext", root);
+    const skipBtn = $("#skipMuscles", root);
+    const regions = $$(".regions [data-muscle]", root);
+
+    let idx = 0;
+    let countdownTimer = null;
+    let releaseTimer = null;
+
+    function clearTimers() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      if (releaseTimer) clearTimeout(releaseTimer);
+      countdownTimer = null;
+      releaseTimer = null;
+    }
+    function highlight(id) {
+      regions.forEach(r => r.classList.toggle("active", r.dataset.muscle === id));
+    }
+    function show(i) {
+      clearTimers();
+      idx = Math.max(0, Math.min(MUSCLES.length - 1, i));
+      const m = MUSCLES[idx];
+      nameEl.textContent = m.name;
+      instrEl.textContent = "Gently tense your " + m.name.toLowerCase() + " for 3 seconds, then release.";
+      countEl.textContent = "";
+      highlight(m.id);
+      prevBtn.disabled = idx === 0;
+      nextBtn.textContent = idx === MUSCLES.length - 1 ? "Finish" : "Next muscle";
+
+      let n = 3;
+      countEl.textContent = n;
+      countdownTimer = setInterval(() => {
+        n--;
+        if (n > 0) {
+          countEl.textContent = n;
+        } else {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          countEl.textContent = "Release";
+          instrEl.textContent = "Let your " + m.name.toLowerCase() + " soften and go loose.";
+          releaseTimer = setTimeout(() => {
+            countEl.textContent = "";
+            instrEl.textContent = "Notice the difference. Move on when you're ready.";
+            releaseTimer = null;
+          }, 3000);
+        }
+      }, 1000);
+    }
+
+    prevBtn.addEventListener("click", () => show(idx - 1));
+    nextBtn.addEventListener("click", () => {
+      if (idx === MUSCLES.length - 1) {
+        clearTimers();
+        highlight(null);
+        ctx.setNextEnabled(true);
+        nextBtn.textContent = "Done";
+        nextBtn.disabled = true;
+        nameEl.textContent = "Beautifully done.";
+        instrEl.textContent = "Press Continue when you're ready.";
+        countEl.textContent = "";
+      } else {
+        show(idx + 1);
+      }
+    });
+    skipBtn.addEventListener("click", () => {
+      clearTimers();
+      highlight(null);
+      ctx.setNextEnabled(true);
+    });
+
+    ctx.setNextEnabled(false);
+    show(0);
+    stageCleanup = clearTimers;
+  }
+},
+
+/* ---------- 7. SYMPTOMS ---------- */
+{
+  title: "Let's address what you're feeling.",
+  nextLabel: "Continue",
+  startEnabled: true,
+  html() {
+    return `
+      <h2 class="stage-title">Let's address what you're feeling.</h2>
+      <p class="lead">Tap any symptom to see a gentle way to cope with it.</p>
+      <div class="panel panel-warn">
+        <p>These symptoms can occur during panic, but they are not proof that anxiety is the cause. New, severe or unusual symptoms need medical assessment.</p>
+      </div>
+      <div class="chips" id="symptomChips">
+        ${SYMPTOMS.map(s => `<button class="chip" type="button" data-id="${s.id}">${s.label}</button>`).join("")}
+      </div>
+      <div id="symptomTips"></div>
+      <div class="panel panel-danger mt-2">
+        <div class="panel-title">Emergency warning signs</div>
+        <p>Chest pain, severe breathlessness, fainting, or pain radiating to the arm or jaw. If any of these are present, seek emergency medical help.</p>
+        <button class="btn btn-danger btn-block mt-1" type="button" data-action="emergency">Open emergency screen</button>
+      </div>
+    `;
+  },
+  init(root, ctx) {
+    const chips = $$(".chip", root);
+    const tipsHost = $("#symptomTips", root);
+    const selected = new Set();
+
+    function renderTips() {
+      if (selected.size === 0) { tipsHost.innerHTML = ""; return; }
+      tipsHost.innerHTML = Array.from(selected).map(id => {
+        const s = SYMPTOMS.find(x => x.id === id);
+        return `<div class="symptom-tip"><h4>${s.label}</h4><p>${s.tip}</p></div>`;
+      }).join("");
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        const id = chip.dataset.id;
+        if (selected.has(id)) { selected.delete(id); chip.classList.remove("on"); }
+        else { selected.add(id); chip.classList.add("on"); }
+        renderTips();
+      });
+    });
+
+    ctx.setNextEnabled(true);
+  }
+},
+
+/* ---------- 8. CONTACT ---------- */
+{
+  title: "You don't have to do this alone.",
+  nextLabel: "Continue",
+  startEnabled: true,
+  html() {
+    return `
+      <h2 class="stage-title">You don't have to do this alone.</h2>
+      <p class="lead">Here is a message you can send to someone you trust. Edit it so it sounds like you.</p>
+      <div class="field">
+        <textarea id="supportMsg" rows="8">${SUPPORT_MESSAGE}</textarea>
+      </div>
+      <div class="row mt-1">
+        <button class="btn btn-primary" id="copyMsg" type="button">Copy message</button>
+        <button class="btn btn-ghost" id="shareMsg" type="button">Share</button>
+      </div>
+      <div class="field mt-2">
+        <label for="trustedContact">Their contact (optional — stored on this device only)</label>
+        <input type="tel" id="trustedContact" inputmode="tel" placeholder="Optional" autocomplete="off">
+      </div>
+      <p class="hint mt-1">Nothing is sent automatically. You decide who to send it to, and when.</p>
+      <div id="copyStatus" class="save-note"></div>
+    `;
+  },
+  init(root, ctx) {
+    const ta = $("#supportMsg", root);
+    const copyBtn = $("#copyMsg", root);
+    const shareBtn = $("#shareMsg", root);
+    const status = $("#copyStatus", root);
+    const contact = $("#trustedContact", root);
+
+    const savedContact = read("stillpoint.trustedContact", "");
+    if (savedContact) contact.value = savedContact;
+    contact.addEventListener("input", () => store("stillpoint.trustedContact", contact.value));
+
+    function flash(msg) {
+      status.textContent = msg;
+      status.classList.add("show");
+      setTimeout(() => status.classList.remove("show"), 3800);
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        flash("Copied to your clipboard.");
+      } catch (e) {
+        ta.focus(); ta.select();
+        flash("Message selected — copy it manually with long-press.");
+      }
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      if (navigator.share) {
+        try { await navigator.share({ text: ta.value }); }
+        catch (e) { /* user cancelled — silent */ }
+      } else {
+        try {
+          await navigator.clipboard.writeText(ta.value);
+          flash("Sharing isn't available here — message copied instead.");
+        } catch (e) {
+          flash("Sharing isn't available on this device.");
+        }
+      }
+    });
+
+    ctx.setNextEnabled(true);
+  }
+},
+
+/* ---------- 9. RECOVERY ---------- */
+{
+  title: "Give yourself time to recover.",
+  nextLabel: "Continue",
+  startEnabled: true,
+  html() {
+    return `
+      <h2 class="stage-title">Give yourself time to recover.</h2>
+      <p class="lead">Do whatever is possible right now. Even one of these matters.</p>
+      <ul class="checklist" role="list">
+        ${RECOVERY_TASKS.map(t => `
+          <li><label class="check">
+            <input type="checkbox"><span class="box"></span><span class="txt">${t}</span>
+          </label></li>`).join("")}
+      </ul>
+      <div class="progress-track mt-2" style="height:4px">
+        <div class="progress-fill" id="recoveryProgress" style="width:0"></div>
+      </div>
+    `;
+  },
+  init(root, ctx) {
+    const list = $$("input[type=checkbox]", root);
+    const progress = $("#recoveryProgress", root);
+    function update() {
+      const done = list.filter(i => i.checked).length;
+      progress.style.width = (done / list.length * 100) + "%";
+    }
+    list.forEach(i => i.addEventListener("change", update));
+    ctx.setNextEnabled(true);
+  }
+},
+
+/* ---------- 10. JOURNAL ---------- */
+{
+  title: "Understand what happened.",
+  nextLabel: "Finish",
+  startEnabled: true,
+  html() {
+    return `
+      <h2 class="stage-title">Understand what happened.</h2>
+      <p class="lead">This is private. It stays on this device and is never sent anywhere.</p>
+      <div class="journal">
+        <div class="field"><label for="j1">1. What happened before the episode?</label>
+          <textarea id="j1" rows="3"></textarea></div>
+        <div class="field"><label for="j2">2. Did anything trigger a traumatic memory?</label>
+          <textarea id="j2" rows="3"></textarea></div>
+        <div class="field"><label for="j3">3. What physical symptoms did you experience?</label>
+          <textarea id="j3" rows="3"></textarea></div>
+        <div class="field">
+          <label for="j4">4. How intense was the experience? (0–10)</label>
+          <div class="slider-row">
+            <input type="range" id="j4" min="0" max="10" value="5">
+            <span class="slider-val" id="j4val">5</span>
+          </div>
+        </div>
+        <div class="field"><label for="j5">5. What helped you feel better?</label>
+          <textarea id="j5" rows="3"></textarea></div>
+        <div class="field"><label for="j6">6. What made it worse?</label>
+          <textarea id="j6" rows="3"></textarea></div>
+      </div>
+      <div class="row mt-2">
+        <button class="btn btn-primary" id="saveJournal" type="button">Save on this device</button>
+        <button class="btn btn-ghost" id="deleteJournal" type="button">Delete</button>
+      </div>
+      <div id="journalStatus" class="save-note"></div>
+      <p class="hint mt-1">Journal entries are stored in your browser's local storage on this device. They are never transmitted anywhere.</p>
+    `;
+  },
+  init(root, ctx) {
+    const fields = ["j1","j2","j3","j5","j6"];
+    const intensity = $("#j4", root);
+    const intensityVal = $("#j4val", root);
+    const status = $("#journalStatus", root);
+
+    const saved = read("stillpoint.journal", null);
+    if (saved) {
+      fields.forEach(f => { const el = $("#"+f, root); if (el && saved[f]) el.value = saved[f]; });
+      if (saved.j4 != null) { intensity.value = saved.j4; intensityVal.textContent = saved.j4; }
+    }
+
+    intensity.addEventListener("input", () => intensityVal.textContent = intensity.value);
+
+    $("#saveJournal", root).addEventListener("click", () => {
+      const data = { savedAt: new Date().toISOString() };
+      fields.forEach(f => { data[f] = $("#"+f, root).value; });
+      data.j4 = Number(intensity.value);
+      store("stillpoint.journal", data);
+      status.textContent = "Saved on this device. " + new Date().toLocaleString();
+      status.classList.add("show");
+    });
+
+    $("#deleteJournal", root).addEventListener("click", () => {
+      openModal({
+        title: "Delete your journal?",
+        text: "This permanently removes the entry saved on this device. It cannot be recovered.",
+        buttons: [
+          { label: "Cancel", className: "btn-ghost" },
+          { label: "Delete", className: "btn-danger", onClick: () => {
+            removeStore("stillpoint.journal");
+            fields.forEach(f => { const el = $("#"+f, root); if (el) el.value = ""; });
+            intensity.value = 5;
+            intensityVal.textContent = "5";
+            status.textContent = "Journal deleted from this device.";
+            status.classList.add("show");
+          }}
+        ]
+      });
+    });
+
+    ctx.setNextEnabled(true);
+  }
+}
+
+]; // end STAGES
+
+/* ============================================================
+   STAGE ROUTER
+   ============================================================ */
+function renderStage(index) {
+  if (stageCleanup) { try { stageCleanup(); } catch (e) {} stageCleanup = null; }
+  if (activeBreath) { try { activeBreath.stop(); } catch (e) {} activeBreath = null; }
+  stopAllTimers();
+
+  session.stage = index;
+  session.completed.add(index);
+
+  const stage = STAGES[index];
+  const host = $("#stageHost");
+  host.innerHTML = `<div class="stage">${stage.html()}</div>`;
+
+  $("#progressFill").style.width = ((index + 1) / STAGES.length * 100) + "%";
+  $("#progressLabel").textContent = `Stage ${index + 1} of ${STAGES.length}`;
+
+  const nextBtn = $("#btnStageNext");
+  nextBtn.textContent = stage.nextLabel || "Continue";
+  nextBtn.disabled = !stage.startEnabled;
+
+  const ctx = {
+    setNextEnabled(v) { nextBtn.disabled = !v; },
+    next() { goNextStage(); },
+    goto(i) { renderStage(i); }
+  };
+
+  try { stage.init(host, ctx); } catch (e) { console.error(e); }
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function goNextStage() {
+  if (session.stage >= STAGES.length - 1) {
+    finishSession();
+  } else {
+    renderStage(session.stage + 1);
+  }
+}
+function goPrevStage() {
+  if (session.stage <= 0) confirmExit();
+  else renderStage(session.stage - 1);
+}
+function startSession() {
+  session.stage = 0;
+  session.completed = new Set();
+  session.startedAt = Date.now();
+  showScreen("panic");
+  renderStage(0);
+}
+function finishSession() {
+  const mins = session.startedAt
+    ? Math.max(1, Math.round((Date.now() - session.startedAt) / 60000))
+    : 0;
+  $("#statStages").textContent = session.completed.size;
+  $("#statMinutes").textContent = mins;
+  if (stageCleanup) { try { stageCleanup(); } catch (e) {} stageCleanup = null; }
+  if (activeBreath) { try { activeBreath.stop(); } catch (e) {} activeBreath = null; }
+  showScreen("complete");
+}
+
+function confirmExit() {
+  openModal({
+    title: "Exit this session?",
+    text: "You can come back any time. Nothing is lost.",
+    buttons: [
+      { label: "Stay", className: "btn-primary" },
+      { label: "Exit to home", className: "btn-ghost", onClick: () => {
+        if (activeBreath) { try { activeBreath.stop(); } catch (e) {} activeBreath = null; }
+        showScreen("home");
+      }}
+    ]
+  });
+}
+function handlePause() {
+  if (activeBreath && activeBreath.isRunning() && !activeBreath.isPaused()) {
+    activeBreath.pause();
+  }
+  openModal({
+    title: "Take your time.",
+    text: "Everything is paused. Nothing will happen until you're ready.",
+    buttons: [
+      { label: "Resume", className: "btn-primary", onClick: () => {
+        if (activeBreath && activeBreath.isRunning() && activeBreath.isPaused()) {
+          activeBreath.resume();
+        }
+      }},
+      { label: "Exit session", className: "btn-ghost", onClick: confirmExit }
+    ]
+  });
+}
+
+/* ============================================================
+   QUICK GROUNDING
+   ============================================================ */
+function openGrounding() {
+  groundReturn = currentScreen;
+  if (currentScreen === "panic") groundReturnStage = session.stage;
+  showScreen("ground");
+  initGroundingScreen();
+}
+function closeGrounding() {
+  if (groundReturn === "panic") {
+    showScreen("panic");
+    renderStage(groundReturnStage);
+  } else {
+    showScreen(groundReturn || "home");
+  }
+}
+
+function initGroundingScreen() {
+  const host = $("#ground543");
+  const senses = [
+    { n: 5, label: "things you can see" },
+    { n: 4, label: "things you can feel" },
+    { n: 3, label: "things you can hear" },
+    { n: 2, label: "things you can smell" },
+    { n: 1, label: "thing you can taste" }
+  ];
+  host.innerHTML = senses.map(s => `
+    <div class="g543-row">
+      <div class="g543-label">${s.n} ${s.label}</div>
+      <div class="g543-dots">
+        ${Array.from({length: s.n}, (_, i) =>
+          `<button class="g543-dot" type="button" aria-label="Mark ${s.label} item ${i+1}">${i+1}</button>`
+        ).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  $$(".g543-dot", host).forEach(dot => {
+    dot.addEventListener("click", () => dot.classList.toggle("on"));
+  });
+
+  const miniCircle = $("#miniBreath");
+  const miniStart = $("#miniStart");
+  const miniStop = $("#miniStop");
+
+  if (activeBreath) { try { activeBreath.stop(); } catch (e) {} activeBreath = null; }
+
+  const miniEngine = createBreathEngine({
+    circle: miniCircle,
+    label: miniCircle,
+    remaining: null,
+    getDuration: () => 30,
+    onEnd: () => {
+      miniCircle.textContent = "Done";
+      miniCircle.classList.add("idle");
+      miniStart.disabled = false;
+      miniStop.disabled = true;
+    }
+  });
+  activeBreath = miniEngine;
+
+  miniStart.disabled = false;
+  miniStop.disabled = true;
+
+  miniStart.addEventListener("click", () => {
+    miniEngine.start(30);
+    miniStart.disabled = true;
+    miniStop.disabled = false;
+  });
+  miniStop.addEventListener("click", () => {
+    miniEngine.stop();
+    miniCircle.textContent = "Ready";
+    miniStart.disabled = false;
+    miniStop.disabled = true;
+  });
+
+  $$("#quickPhysical input").forEach(i => { i.checked = false; });
+}
+
+/* ============================================================
+   HEART SCREEN
+   ============================================================ */
+function initHeartScreen() {
+  const flags = $$("#redFlags input[data-flag]");
+  const result = $("#heartResult");
+  let touched = false;
+
+  function update() {
+    if (!touched) { result.innerHTML = ""; return; }
+    const any = flags.some(f => f.checked);
+    if (any) {
+      result.innerHTML = `
+        <div class="panel panel-danger">
+          <div class="panel-title">Please seek emergency medical help now</div>
+          <p>What you've described can be a sign of a serious medical emergency. Do not wait to see whether it passes, and do not try breathing exercises first.</p>
+          <p>Call an ambulance or get someone to take you to the nearest emergency department. Do not drive yourself.</p>
+        </div>
+        <a class="call-btn call-ambulance" href="tel:123" style="margin-bottom:12px">
+          <span><small>Ambulance — Egypt</small>Call ambulance</span>
+          <span class="num">123</span>
+        </a>
+        <div class="panel">
+          <div class="panel-title">Outside Egypt?</div>
+          <p>Call your local emergency number. If you set one in the emergency screen, it is saved on this device.</p>
+          <button class="btn btn-ghost btn-block" data-action="emergency">Open emergency screen</button>
+        </div>
+      `;
+    } else {
+      result.innerHTML = `
+        <div class="panel">
+          <div class="panel-title">No emergency signs selected</div>
+          <p>That's reassuring — but this page cannot examine you, and it cannot rule anything out. Chest pain that is new, unusual, or worrying to you should still be checked by a doctor.</p>
+          <p>If you'd like, you can use the calming protocol below while you arrange that. If anything changes, stop and seek medical help.</p>
+        </div>
+        <div class="stack">
+          <button class="btn btn-primary btn-block" data-action="panic">Continue to the calming protocol</button>
+          <button class="btn btn-ghost btn-block" data-action="emergency">Open emergency screen</button>
+        </div>
+      `;
+    }
+  }
+
+  flags.forEach(f => f.addEventListener("change", () => { touched = true; update(); }));
+  update();
+}
+
+/* ============================================================
+   EMERGENCY SCREEN
+   ============================================================ */
+function initEmergencyScreen() {
+  const input = $("#customEmg");
+  const out = $("#customEmgOut");
+  const saved = read("stillpoint.emgNumber", "");
+  if (saved) input.value = saved;
+
+  function render() {
+    const num = input.value.replace(/[^\d+]/g, "").trim();
+    if (!num) {
+      out.innerHTML = `<p class="hint">Enter a number to create a call button.</p>`;
+      return;
+    }
+    out.innerHTML = `
+      <a class="call-btn" href="tel:${num}" style="background:var(--sage)">
+        <span><small>Your local emergency number</small>Call</span>
+        <span class="num">${num}</span>
+      </a>
+    `;
+  }
+
+  input.addEventListener("input", () => {
+    const clean = input.value.replace(/[^\d+]/g, "").slice(0, 15);
+    input.value = clean;
+    store("stillpoint.emgNumber", clean);
+    render();
+  });
+  render();
+}
+
+/* ============================================================
+   SETTINGS PANEL
+   ============================================================ */
+function openSettings() { $("#settingsPanel").classList.add("open"); }
+function closeSettings() { $("#settingsPanel").classList.remove("open"); }
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+function wireUp() {
+  /* central action handler */
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    switch (action) {
+      case "heart": showScreen("heart"); break;
+      case "panic": startSession(); break;
+      case "emergency": showScreen("emergency"); break;
+      case "help": showScreen("help"); break;
+      case "ground": openGrounding(); break;
+      case "home": showScreen("home"); break;
+      case "settings": openSettings(); break;
+    }
+  });
+
+  /* panic bar */
+  $("#btnStageBackTop").addEventListener("click", goPrevStage);
+  $("#btnStageBack").addEventListener("click", goPrevStage);
+  $("#btnStageNext").addEventListener("click", goNextStage);
+  $("#btnPause").addEventListener("click", handlePause);
+  $("#btnExit").addEventListener("click", confirmExit);
+
+  /* grounding */
+  $("#groundFab").addEventListener("click", openGrounding);
+  $("#closeGround").addEventListener("click", closeGrounding);
+  $("#closeGroundBottom").addEventListener("click", closeGrounding);
+
+  /* settings */
+  $("#settingsBtn").addEventListener("click", openSettings);
+  $$("[data-close-settings]").forEach(el => el.addEventListener("click", closeSettings));
+  $$("[data-setting]").forEach(group => {
+    const key = group.dataset.setting;
+    $$("button", group).forEach(btn => {
+      btn.addEventListener("click", () => {
+        settings[key] = btn.dataset.value;
+        applySettings();
+      });
+    });
+  });
+  $("#volumeSlider").addEventListener("input", e => {
+    settings.volume = Number(e.target.value);
+    store("stillpoint.settings", settings);
+    if (ambientGain) ambientGain.gain.value = (settings.volume / 100) * 0.15;
+  });
+
+  /* one-time gesture for ambient audio */
+  document.addEventListener("click", () => {
+    if (settings.sound === "on" && !audioCtx) startAmbient();
+  }, { once: true });
+
+  /* init screens */
+  initHeartScreen();
+  initEmergencyScreen();
+  applySettings();
+  updateGroundFab();
+}
+
+/* kick off */
+wireUp();
+</script>
+</body>
+</html>
